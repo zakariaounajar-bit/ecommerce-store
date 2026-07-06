@@ -1,0 +1,187 @@
+<%- contentFor('body') %>
+
+<section class="section" style="padding-top: 40px;">
+    <div class="section-header">
+        <h2>جميع المنتجات</h2>
+        <p>اكتشف مجموعتنا الواسعة من المنتجات المتميزة</p>
+        <div class="line"></div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filters-bar">
+        <div class="filter-categories">
+            <a href="/products" class="filter-btn <%= currentCategory === 'all' ? 'active' : '' %>">الكل</a>
+            <% categories.forEach(cat => { %>
+                <a href="/products?category=<%= cat.name_en %>" class="filter-btn <%= currentCategory === cat.name_en ? 'active' : '' %>"><%= cat.name %></a>
+            <% }) %>
+        </div>
+        <form action="/products" method="GET" class="search-filter">
+            <input type="hidden" name="category" value="<%= currentCategory %>">
+            <input type="text" name="search" placeholder="ابحث في المنتجات..." value="<%= search %>">
+            <button type="submit"><i class="fas fa-search"></i></button>
+        </form>
+        <div class="sort-dropdown">
+            <select onchange="window.location.href=this.value">
+                <option value="/products?category=<%= currentCategory %>&search=<%= search %>&sort=newest" <%= sort === 'newest' ? 'selected' : '' %>>الأحدث</option>
+                <option value="/products?category=<%= currentCategory %>&search=<%= search %>&sort=price-low" <%= sort === 'price-low' ? 'selected' : '' %>>السعر: من الأقل للأعلى</option>
+                <option value="/products?category=<%= currentCategory %>&search=<%= search %>&sort=price-high" <%= sort === 'price-high' ? 'selected' : '' %>>السعر: من الأعلى للأقل</option>
+                <option value="/products?category=<%= currentCategory %>&search=<%= search %>&sort=rating" <%= sort === 'rating' ? 'selected' : '' %>>الأعلى تقييماً</option>
+                <option value="/products?category=<%= currentCategory %>&search=<%= search %>&sort=popular" <%= sort === 'popular' ? 'selected' : '' %>>الأكثر شعبية</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Products Grid -->
+    <div class="products-grid" style="margin-top: 40px;">
+        <% if (products.length === 0) { %>
+            <div style="grid-column: 1/-1; text-align: center; padding: 80px 20px;">
+                <i class="fas fa-search" style="font-size: 60px; color: #ddd; margin-bottom: 20px;"></i>
+                <h3 style="color: var(--gray); margin-bottom: 10px;">لا توجد منتجات</h3>
+                <p style="color: #aaa;">جرب البحث بكلمات مختلفة أو تصفح الفئات الأخرى</p>
+            </div>
+        <% } %>
+        <% products.forEach(product => { %>
+            <div class="product-card">
+                <% if (product.badge) { %>
+                    <div class="product-badge <%= product.badge.includes('خصم') ? 'sale' : (product.badge === 'جديد' ? 'new' : '') %>"><%= product.badge %></div>
+                <% } %>
+                <div class="product-image">
+                    <i class="fas <%= product.category_id === 1 ? 'fa-mobile-alt' : product.category_id === 2 ? 'fa-tshirt' : product.category_id === 3 ? 'fa-couch' : product.category_id === 4 ? 'fa-spray-can' : product.category_id === 5 ? 'fa-running' : 'fa-book' %>"></i>
+                    <div class="product-actions">
+                        <form action="/cart/add" method="POST" style="display:inline;">
+                            <input type="hidden" name="productId" value="<%= product.id %>">
+                            <input type="hidden" name="name" value="<%= product.name %>">
+                            <input type="hidden" name="price" value="<%= product.price %>">
+                            <button type="submit" class="action-btn"><i class="fas fa-shopping-cart"></i></button>
+                        </form>
+                        <a href="/product/<%= product.id %>" class="action-btn"><i class="fas fa-eye"></i></a>
+                    </div>
+                </div>
+                <div class="product-info">
+                    <div class="product-category"><%= product.category_name %></div>
+                    <h3 class="product-name"><a href="/product/<%= product.id %>" style="text-decoration:none;color:inherit;"><%= product.name %></a></h3>
+                    <div class="product-rating">
+                        <% for(let i=0; i<5; i++) { %>
+                            <i class="fas <%= i < Math.floor(product.rating) ? 'fa-star' : (i < product.rating ? 'fa-star-half-alt' : 'fa-star') %>"></i>
+                        <% } %>
+                        <span>(<%= product.reviews_count %> تقييم)</span>
+                    </div>
+                    <div class="product-price">
+                        <span class="current-price"><%= product.price.toLocaleString() %> ر.س</span>
+                        <% if (product.old_price) { %>
+                            <span class="old-price"><%= product.old_price.toLocaleString() %> ر.س</span>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+        <% }) %>
+    </div>
+</section>
+
+<style>
+    .filters-bar {
+        max-width: 1400px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        flex-wrap: wrap;
+        padding: 0 30px;
+    }
+    .filter-categories { display: flex; gap: 10px; flex-wrap: wrap; }
+    .filter-btn {
+        padding: 10px 24px;
+        border: 2px solid #e0e0e0;
+        background: white;
+        border-radius: 50px;
+        font-family: 'Tajawal', sans-serif;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition);
+        color: var(--gray);
+        text-decoration: none;
+        display: inline-block;
+    }
+    .filter-btn:hover, .filter-btn.active {
+        background: var(--accent);
+        color: white;
+        border-color: var(--accent);
+        box-shadow: 0 5px 20px rgba(231, 76, 60, 0.3);
+    }
+    .search-filter { display: flex; position: relative; flex: 1; max-width: 300px; }
+    .search-filter input {
+        width: 100%;
+        padding: 12px 45px 12px 18px;
+        border: 2px solid #e0e0e0;
+        border-radius: 50px;
+        font-family: 'Tajawal', sans-serif;
+        font-size: 14px;
+        outline: none;
+        transition: var(--transition);
+    }
+    .search-filter input:focus { border-color: var(--accent); }
+    .search-filter button {
+        position: absolute;
+        right: 5px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: var(--accent);
+        color: white;
+        border: none;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        cursor: pointer;
+        transition: var(--transition);
+    }
+    .search-filter button:hover { background: var(--accent-hover); }
+    .sort-dropdown select {
+        padding: 12px 40px 12px 18px;
+        border: 2px solid #e0e0e0;
+        border-radius: 50px;
+        font-family: 'Tajawal', sans-serif;
+        font-size: 14px;
+        outline: none;
+        cursor: pointer;
+        background: white;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23666' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: left 15px center;
+    }
+    .products-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px; max-width: 1400px; margin: 0 auto; padding: 0 30px; }
+    .product-card {
+        background: white;
+        border-radius: var(--radius);
+        overflow: hidden;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+        transition: var(--transition);
+        position: relative;
+        border: 1px solid #f0f0f0;
+    }
+    .product-card:hover { transform: translateY(-8px); box-shadow: var(--shadow-hover); }
+    .product-badge { position: absolute; top: 15px; right: 15px; background: var(--accent); color: white; padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; z-index: 5; }
+    .product-badge.sale { background: var(--gold); }
+    .product-badge.new { background: #27ae60; }
+    .product-image { height: 260px; background: linear-gradient(135deg, #f8f9fa, #e8ecf1); display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+    .product-image i { font-size: 80px; color: #d0d0d0; transition: var(--transition); }
+    .product-card:hover .product-image i { transform: scale(1.1); color: var(--accent); }
+    .product-actions { position: absolute; bottom: -50px; left: 0; right: 0; display: flex; justify-content: center; gap: 10px; transition: var(--transition); padding: 15px; }
+    .product-card:hover .product-actions { bottom: 15px; }
+    .action-btn { width: 42px; height: 42px; border-radius: 50%; background: white; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--dark); box-shadow: 0 4px 15px rgba(0,0,0,0.1); transition: var(--transition); font-size: 15px; text-decoration: none; }
+    .action-btn:hover { background: var(--accent); color: white; transform: scale(1.1); }
+    .product-info { padding: 22px; }
+    .product-category { color: var(--accent); font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+    .product-name { font-size: 18px; font-weight: 700; color: var(--primary); margin-bottom: 10px; line-height: 1.4; }
+    .product-rating { display: flex; align-items: center; gap: 5px; margin-bottom: 12px; }
+    .product-rating i { color: var(--gold); font-size: 13px; }
+    .product-rating span { color: var(--gray); font-size: 13px; }
+    .product-price { display: flex; align-items: center; gap: 12px; }
+    .current-price { font-size: 22px; font-weight: 900; color: var(--accent); }
+    .old-price { font-size: 16px; color: var(--gray); text-decoration: line-through; }
+
+    @media (max-width: 1200px) { .products-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 768px) { .products-grid { grid-template-columns: repeat(2, 1fr); } .filters-bar { flex-direction: column; align-items: stretch; } }
+    @media (max-width: 480px) { .products-grid { grid-template-columns: 1fr; } }
+</style>

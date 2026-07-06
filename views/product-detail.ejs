@@ -1,0 +1,159 @@
+<%- contentFor('body') %>
+
+<section class="section product-detail-section">
+    <div class="product-detail">
+        <div class="product-gallery">
+            <div class="main-image">
+                <i class="fas <%= product.category_id === 1 ? 'fa-mobile-alt' : product.category_id === 2 ? 'fa-tshirt' : product.category_id === 3 ? 'fa-couch' : product.category_id === 4 ? 'fa-spray-can' : 'fa-box' %>"></i>
+            </div>
+        </div>
+        <div class="product-details">
+            <div class="product-category-tag"><%= product.category_name %></div>
+            <h1 class="product-title"><%= product.name %></h1>
+            <div class="product-rating-large">
+                <% for(let i=0; i<5; i++) { %>
+                    <i class="fas <%= i < Math.floor(product.rating) ? 'fa-star' : (i < product.rating ? 'fa-star-half-alt' : 'fa-star') %>"></i>
+                <% } %>
+                <span><%= product.rating %> (<%= product.reviews_count %> تقييم)</span>
+            </div>
+            <div class="product-price-large">
+                <span class="current-price-large"><%= product.price.toLocaleString() %> ر.س</span>
+                <% if (product.old_price) { %>
+                    <span class="old-price-large"><%= product.old_price.toLocaleString() %> ر.س</span>
+                    <span class="discount-badge">وفّر <%= Math.round((1 - product.price/product.old_price) * 100) %>%</span>
+                <% } %>
+            </div>
+            <p class="product-description"><%= product.description %></p>
+
+            <div class="product-meta">
+                <div class="meta-item">
+                    <i class="fas fa-check-circle"></i>
+                    <span>متوفر في المخزن (<%= product.stock %> قطعة)</span>
+                </div>
+                <div class="meta-item">
+                    <i class="fas fa-truck"></i>
+                    <span>توصيل مجاني للطلبات فوق 200 ر.س</span>
+                </div>
+                <div class="meta-item">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>ضمان استبدال خلال 14 يوم</span>
+                </div>
+            </div>
+
+            <form action="/cart/add" method="POST" class="add-to-cart-form">
+                <input type="hidden" name="productId" value="<%= product.id %>">
+                <input type="hidden" name="name" value="<%= product.name %>">
+                <input type="hidden" name="price" value="<%= product.price %>">
+                <div class="quantity-selector">
+                    <button type="button" class="qty-btn" onclick="this.parentNode.querySelector('input').value--"><i class="fas fa-minus"></i></button>
+                    <input type="number" name="qty" value="1" min="1" max="<%= product.stock %>">
+                    <button type="button" class="qty-btn" onclick="this.parentNode.querySelector('input').value++"><i class="fas fa-plus"></i></button>
+                </div>
+                <button type="submit" class="btn btn-primary btn-add-cart">
+                    <i class="fas fa-shopping-cart"></i> أضف إلى السلة
+                </button>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- Related Products -->
+<% if (related.length > 0) { %>
+<section class="section related-section">
+    <div class="section-header">
+        <h2>منتجات مشابهة</h2>
+        <p>قد يعجبك أيضاً</p>
+        <div class="line"></div>
+    </div>
+    <div class="products-grid">
+        <% related.forEach(product => { %>
+            <div class="product-card">
+                <% if (product.badge) { %>
+                    <div class="product-badge <%= product.badge.includes('خصم') ? 'sale' : (product.badge === 'جديد' ? 'new' : '') %>"><%= product.badge %></div>
+                <% } %>
+                <div class="product-image">
+                    <i class="fas <%= product.category_id === 1 ? 'fa-mobile-alt' : product.category_id === 2 ? 'fa-tshirt' : product.category_id === 3 ? 'fa-couch' : 'fa-box' %>"></i>
+                    <div class="product-actions">
+                        <form action="/cart/add" method="POST" style="display:inline;">
+                            <input type="hidden" name="productId" value="<%= product.id %>">
+                            <input type="hidden" name="name" value="<%= product.name %>">
+                            <input type="hidden" name="price" value="<%= product.price %>">
+                            <button type="submit" class="action-btn"><i class="fas fa-shopping-cart"></i></button>
+                        </form>
+                        <a href="/product/<%= product.id %>" class="action-btn"><i class="fas fa-eye"></i></a>
+                    </div>
+                </div>
+                <div class="product-info">
+                    <div class="product-category"><%= product.category_name %></div>
+                    <h3 class="product-name"><a href="/product/<%= product.id %>" style="text-decoration:none;color:inherit;"><%= product.name %></a></h3>
+                    <div class="product-price">
+                        <span class="current-price"><%= product.price.toLocaleString() %> ر.س</span>
+                        <% if (product.old_price) { %>
+                            <span class="old-price"><%= product.old_price.toLocaleString() %> ر.س</span>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+        <% }) %>
+    </div>
+</section>
+<% } %>
+
+<style>
+    .product-detail-section { padding-top: 40px; }
+    .product-detail {
+        max-width: 1400px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 60px;
+        padding: 0 30px;
+    }
+    .product-gallery { background: linear-gradient(135deg, #f8f9fa, #e8ecf1); border-radius: var(--radius); padding: 60px; display: flex; align-items: center; justify-content: center; min-height: 500px; }
+    .main-image i { font-size: 200px; color: #d0d0d0; }
+    .product-details { padding: 20px 0; }
+    .product-category-tag { display: inline-block; background: linear-gradient(135deg, var(--accent), #c0392b); color: white; padding: 6px 18px; border-radius: 20px; font-size: 13px; font-weight: 600; margin-bottom: 15px; }
+    .product-title { font-size: 36px; font-weight: 900; color: var(--primary); margin-bottom: 15px; line-height: 1.3; }
+    .product-rating-large { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+    .product-rating-large i { color: var(--gold); font-size: 18px; }
+    .product-rating-large span { color: var(--gray); font-size: 15px; }
+    .product-price-large { display: flex; align-items: center; gap: 15px; margin-bottom: 25px; flex-wrap: wrap; }
+    .current-price-large { font-size: 36px; font-weight: 900; color: var(--accent); }
+    .old-price-large { font-size: 22px; color: var(--gray); text-decoration: line-through; }
+    .discount-badge { background: #e74c3c; color: white; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 700; }
+    .product-description { color: var(--gray); font-size: 17px; line-height: 1.8; margin-bottom: 30px; }
+    .product-meta { margin-bottom: 30px; }
+    .meta-item { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; color: var(--dark); font-size: 15px; }
+    .meta-item i { color: #27ae60; font-size: 18px; }
+    .add-to-cart-form { display: flex; gap: 15px; align-items: center; flex-wrap: wrap; }
+    .quantity-selector { display: flex; align-items: center; border: 2px solid #e0e0e0; border-radius: 50px; overflow: hidden; }
+    .quantity-selector input { width: 60px; text-align: center; border: none; font-family: 'Tajawal', sans-serif; font-size: 18px; font-weight: 700; outline: none; }
+    .quantity-selector .qty-btn { width: 45px; height: 45px; border: none; background: var(--light); cursor: pointer; font-size: 14px; color: var(--dark); transition: var(--transition); }
+    .quantity-selector .qty-btn:hover { background: var(--accent); color: white; }
+    .btn-add-cart { padding: 16px 50px; font-size: 17px; }
+
+    .related-section { padding-top: 40px; }
+    .products-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px; max-width: 1400px; margin: 0 auto; padding: 0 30px; }
+    .product-card { background: white; border-radius: var(--radius); overflow: hidden; box-shadow: 0 5px 20px rgba(0,0,0,0.06); transition: var(--transition); position: relative; border: 1px solid #f0f0f0; }
+    .product-card:hover { transform: translateY(-8px); box-shadow: var(--shadow-hover); }
+    .product-badge { position: absolute; top: 15px; right: 15px; background: var(--accent); color: white; padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; z-index: 5; }
+    .product-badge.sale { background: var(--gold); }
+    .product-badge.new { background: #27ae60; }
+    .product-image { height: 220px; background: linear-gradient(135deg, #f8f9fa, #e8ecf1); display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+    .product-image i { font-size: 60px; color: #d0d0d0; transition: var(--transition); }
+    .product-card:hover .product-image i { transform: scale(1.1); color: var(--accent); }
+    .product-actions { position: absolute; bottom: -50px; left: 0; right: 0; display: flex; justify-content: center; gap: 10px; transition: var(--transition); padding: 15px; }
+    .product-card:hover .product-actions { bottom: 15px; }
+    .action-btn { width: 40px; height: 40px; border-radius: 50%; background: white; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--dark); box-shadow: 0 4px 15px rgba(0,0,0,0.1); transition: var(--transition); font-size: 14px; text-decoration: none; }
+    .action-btn:hover { background: var(--accent); color: white; transform: scale(1.1); }
+    .product-info { padding: 18px; }
+    .product-category { color: var(--accent); font-size: 12px; font-weight: 600; margin-bottom: 6px; }
+    .product-name { font-size: 16px; font-weight: 700; color: var(--primary); margin-bottom: 8px; line-height: 1.4; }
+    .product-price { display: flex; align-items: center; gap: 10px; }
+    .current-price { font-size: 20px; font-weight: 900; color: var(--accent); }
+    .old-price { font-size: 14px; color: var(--gray); text-decoration: line-through; }
+
+    @media (max-width: 1200px) { .product-detail { grid-template-columns: 1fr; gap: 40px; } .products-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 768px) { .products-grid { grid-template-columns: repeat(2, 1fr); } .product-title { font-size: 28px; } }
+    @media (max-width: 480px) { .products-grid { grid-template-columns: 1fr; } .add-to-cart-form { flex-direction: column; align-items: stretch; } }
+</style>

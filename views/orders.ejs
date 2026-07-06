@@ -1,0 +1,81 @@
+<%- contentFor('body') %>
+
+<section class="section orders-section">
+    <div class="section-header">
+        <h2>طلباتي</h2>
+        <p>تتبع جميع طلباتك ومراحلها</p>
+        <div class="line"></div>
+    </div>
+
+    <% if (orders.length === 0) { %>
+        <div class="empty-orders">
+            <i class="fas fa-box-open"></i>
+            <h3>لا توجد طلبات</h3>
+            <p>لم تقم بإجراء أي طلبات بعد</p>
+            <a href="/products" class="btn btn-primary">تصفح المنتجات <i class="fas fa-arrow-left"></i></a>
+        </div>
+    <% } else { %>
+        <div class="orders-list">
+            <% orders.forEach(order => { %>
+                <div class="order-card">
+                    <div class="order-header">
+                        <div>
+                            <span class="order-number">طلب #<%= order.id %></span>
+                            <span class="order-date"><%= new Date(order.created_at).toLocaleDateString('ar-SA') %></span>
+                        </div>
+                        <span class="order-status status-<%= order.status %>">
+                            <%= order.status === 'pending' ? 'قيد الانتظار' : order.status === 'processing' ? 'قيد التجهيز' : order.status === 'shipped' ? 'تم الشحن' : order.status === 'delivered' ? 'تم التوصيل' : order.status === 'cancelled' ? 'ملغي' : order.status %>
+                        </span>
+                    </div>
+                    <div class="order-body">
+                        <div class="order-info">
+                            <div class="info-item">
+                                <i class="fas fa-money-bill-wave"></i>
+                                <div>
+                                    <span>المبلغ</span>
+                                    <strong><%= order.total.toLocaleString() %> ر.س</strong>
+                                </div>
+                            </div>
+                            <div class="info-item">
+                                <i class="fas fa-credit-card"></i>
+                                <div>
+                                    <span>الدفع</span>
+                                    <strong><%= order.payment_method === 'cod' ? 'عند الاستلام' : order.payment_method === 'card' ? 'بطاقة' : 'Apple Pay' %></strong>
+                                </div>
+                            </div>
+                        </div>
+                        <a href="/order/<%= order.id %>" class="btn btn-outline btn-sm">تفاصيل الطلب <i class="fas fa-arrow-left"></i></a>
+                    </div>
+                </div>
+            <% }) %>
+        </div>
+    <% } %>
+</section>
+
+<style>
+    .orders-section { padding-top: 40px; max-width: 1000px; margin: 0 auto; }
+    .empty-orders { text-align: center; padding: 80px 20px; }
+    .empty-orders i { font-size: 80px; color: #ddd; margin-bottom: 25px; }
+    .empty-orders h3 { font-size: 24px; color: var(--primary); margin-bottom: 10px; }
+    .empty-orders p { color: var(--gray); margin-bottom: 25px; }
+    .orders-list { display: flex; flex-direction: column; gap: 20px; padding: 0 30px; }
+    .order-card { background: white; border-radius: var(--radius); box-shadow: 0 5px 20px rgba(0,0,0,0.06); overflow: hidden; }
+    .order-header { display: flex; justify-content: space-between; align-items: center; padding: 20px 25px; border-bottom: 1px solid #f5f5f5; }
+    .order-header > div { display: flex; flex-direction: column; gap: 5px; }
+    .order-number { font-size: 18px; font-weight: 800; color: var(--primary); }
+    .order-date { font-size: 13px; color: var(--gray); }
+    .order-status { padding: 6px 16px; border-radius: 20px; font-size: 13px; font-weight: 700; }
+    .status-pending { background: #fff3cd; color: #856404; }
+    .status-processing { background: #cce5ff; color: #004085; }
+    .status-shipped { background: #d1ecf1; color: #0c5460; }
+    .status-delivered { background: #d4edda; color: #155724; }
+    .status-cancelled { background: #f8d7da; color: #721c24; }
+    .status-completed { background: #d4edda; color: #155724; }
+    .order-body { padding: 20px 25px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; }
+    .order-info { display: flex; gap: 30px; }
+    .info-item { display: flex; align-items: center; gap: 12px; }
+    .info-item i { font-size: 20px; color: var(--accent); width: 30px; }
+    .info-item span { display: block; font-size: 12px; color: var(--gray); }
+    .info-item strong { display: block; font-size: 16px; color: var(--primary); }
+    @media (max-width: 768px) { .order-header { flex-direction: column; align-items: flex-start; gap: 10px; } .order-body { flex-direction: column; align-items: flex-start; } }
+</style>

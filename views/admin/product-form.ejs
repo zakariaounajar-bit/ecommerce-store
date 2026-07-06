@@ -1,0 +1,93 @@
+<div class="admin-layout">
+    <aside class="admin-sidebar">
+        <div class="sidebar-header">
+            <div class="logo-icon" style="width: 40px; height: 40px;"><i class="fas fa-shopping-bag"></i></div>
+            <span>لوحة التحكم</span>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="/admin"><i class="fas fa-chart-line"></i> الرئيسية</a>
+            <a href="/admin/products" class="active"><i class="fas fa-box"></i> المنتجات</a>
+            <a href="/admin/orders"><i class="fas fa-shopping-cart"></i> الطلبات</a>
+            <a href="/admin/users"><i class="fas fa-users"></i> المستخدمين</a>
+            <a href="/"><i class="fas fa-store"></i> عرض المتجر</a>
+        </nav>
+    </aside>
+
+    <main class="admin-main">
+        <h1><%= product ? 'تعديل منتج' : 'إضافة منتج جديد' %></h1>
+
+        <div class="admin-card" style="max-width: 700px;">
+            <form action="<%= product ? '/admin/products/edit/' + product.id : '/admin/products/add' %>" method="POST">
+                <div class="form-group">
+                    <label>اسم المنتج</label>
+                    <input type="text" name="name" value="<%= product ? product.name : '' %>" required>
+                </div>
+                <div class="form-group">
+                    <label>الوصف</label>
+                    <textarea name="description" rows="3"><%= product ? product.description : '' %></textarea>
+                </div>
+                <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="form-group">
+                        <label>السعر (ر.س)</label>
+                        <input type="number" name="price" value="<%= product ? product.price : '' %>" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label>السعر القديم (ر.س)</label>
+                        <input type="number" name="old_price" value="<%= product ? product.old_price : '' %>" step="0.01">
+                    </div>
+                </div>
+                <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="form-group">
+                        <label>الفئة</label>
+                        <select name="category_id" required>
+                            <option value="">اختر الفئة</option>
+                            <% categories.forEach(cat => { %>
+                                <option value="<%= cat.id %>" <%= product && product.category_id == cat.id ? 'selected' : '' %>><%= cat.name %></option>
+                            <% }) %>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>المخزون</label>
+                        <input type="number" name="stock" value="<%= product ? product.stock : 100 %>" min="0">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>الشارة (badge)</label>
+                    <input type="text" name="badge" value="<%= product ? product.badge : '' %>" placeholder="مثال: جديد، خصم 20%">
+                </div>
+                <div class="form-group">
+                    <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                        <input type="checkbox" name="featured" value="1" <%= product && product.featured ? 'checked' : '' %> style="width: auto;">
+                        <span>منتج مميز (يظهر في الصفحة الرئيسية)</span>
+                    </label>
+                </div>
+                <div style="display: flex; gap: 15px; margin-top: 30px;">
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> حفظ</button>
+                    <a href="/admin/products" class="btn btn-outline">إلغاء</a>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
+
+<style>
+    .admin-layout { display: grid; grid-template-columns: 260px 1fr; min-height: calc(100vh - 200px); }
+    .admin-sidebar { background: var(--primary-dark); color: white; padding: 30px 0; position: sticky; top: 0; height: 100vh; }
+    .sidebar-header { display: flex; align-items: center; gap: 12px; padding: 0 25px 30px; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 20px; }
+    .sidebar-header span { font-size: 18px; font-weight: 700; }
+    .sidebar-nav { display: flex; flex-direction: column; }
+    .sidebar-nav a { padding: 15px 25px; color: rgba(255,255,255,0.7); text-decoration: none; font-weight: 500; transition: var(--transition); display: flex; align-items: center; gap: 12px; }
+    .sidebar-nav a:hover, .sidebar-nav a.active { background: rgba(255,255,255,0.1); color: white; border-right: 3px solid var(--accent); }
+    .admin-main { padding: 40px; }
+    .admin-main h1 { font-size: 28px; font-weight: 900; color: var(--primary); margin-bottom: 30px; }
+    .admin-card { background: white; border-radius: var(--radius); padding: 30px; box-shadow: 0 5px 20px rgba(0,0,0,0.06); }
+    .form-group { margin-bottom: 22px; }
+    .form-group label { display: block; margin-bottom: 8px; font-weight: 600; color: var(--primary); font-size: 14px; }
+    .form-group input, .form-group textarea, .form-group select {
+        width: 100%; padding: 14px 18px; border: 2px solid #e8e8e8; border-radius: 12px;
+        font-family: 'Tajawal', sans-serif; font-size: 15px; outline: none; transition: var(--transition);
+    }
+    .form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color: var(--accent); }
+    @media (max-width: 992px) { .admin-layout { grid-template-columns: 1fr; } .admin-sidebar { display: none; } }
+    @media (max-width: 768px) { .form-row { grid-template-columns: 1fr !important; } }
+</style>

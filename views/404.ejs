@@ -1,0 +1,20 @@
+<%- contentFor('body') %>
+
+<section class="notfound-section">
+    <div class="notfound-content">
+        <i class="fas fa-exclamation-triangle"></i>
+        <h1>404</h1>
+        <h2>الصفحة غير موجودة</h2>
+        <p>عذراً، الصفحة التي تبحث عنها غير موجودة أو تم نقلها</p>
+        <a href="/" class="btn btn-primary"><i class="fas fa-home"></i> العودة للرئيسية</a>
+    </div>
+</section>
+
+<style>
+    .notfound-section { min-height: calc(100vh - 300px); display: flex; align-items: center; justify-content: center; padding: 40px; }
+    .notfound-content { text-align: center; }
+    .notfound-content i { font-size: 80px; color: var(--accent); margin-bottom: 20px; opacity: 0.5; }
+    .notfound-content h1 { font-size: 120px; font-weight: 900; color: var(--primary); line-height: 1; margin-bottom: 10px; }
+    .notfound-content h2 { font-size: 28px; color: var(--primary); margin-bottom: 15px; }
+    .notfound-content p { color: var(--gray); margin-bottom: 30px; font-size: 17px; }
+</style>

@@ -1,0 +1,110 @@
+<%- contentFor('body') %>
+
+<section class="section order-detail-section">
+    <div style="max-width: 900px; margin: 0 auto; padding: 0 30px;">
+        <a href="/orders" class="btn btn-outline btn-sm" style="margin-bottom: 25px;"><i class="fas fa-arrow-right"></i> العودة للطلبات</a>
+
+        <div class="order-detail-card">
+            <div class="order-detail-header">
+                <div>
+                    <h2>طلب #<%= order.id %></h2>
+                    <p><%= new Date(order.created_at).toLocaleDateString('ar-SA', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) %></p>
+                </div>
+                <span class="order-status status-<%= order.status %>">
+                    <%= order.status === 'pending' ? 'قيد الانتظار' : order.status === 'processing' ? 'قيد التجهيز' : order.status === 'shipped' ? 'تم الشحن' : order.status === 'delivered' ? 'تم التوصيل' : order.status === 'cancelled' ? 'ملغي' : order.status %>
+                </span>
+            </div>
+
+            <div class="progress-tracker">
+                <div class="progress-step <%= ['pending','processing','shipped','delivered','completed'].includes(order.status) ? 'active' : '' %>">
+                    <div class="step-icon"><i class="fas fa-clipboard-list"></i></div>
+                    <span>تم الاستلام</span>
+                </div>
+                <div class="progress-line <%= ['processing','shipped','delivered','completed'].includes(order.status) ? 'active' : '' %>"></div>
+                <div class="progress-step <%= ['processing','shipped','delivered','completed'].includes(order.status) ? 'active' : '' %>">
+                    <div class="step-icon"><i class="fas fa-box"></i></div>
+                    <span>قيد التجهيز</span>
+                </div>
+                <div class="progress-line <%= ['shipped','delivered','completed'].includes(order.status) ? 'active' : '' %>"></div>
+                <div class="progress-step <%= ['shipped','delivered','completed'].includes(order.status) ? 'active' : '' %>">
+                    <div class="step-icon"><i class="fas fa-shipping-fast"></i></div>
+                    <span>تم الشحن</span>
+                </div>
+                <div class="progress-line <%= ['delivered','completed'].includes(order.status) ? 'active' : '' %>"></div>
+                <div class="progress-step <%= ['delivered','completed'].includes(order.status) ? 'active' : '' %>">
+                    <div class="step-icon"><i class="fas fa-check-circle"></i></div>
+                    <span>تم التوصيل</span>
+                </div>
+            </div>
+
+            <div class="order-items-detail">
+                <h3>المنتجات</h3>
+                <% items.forEach(item => { %>
+                    <div class="detail-item">
+                        <div class="item-image"><i class="fas fa-box"></i></div>
+                        <div class="item-info">
+                            <h4><%= item.product_name || 'منتج' %></h4>
+                            <p><%= item.quantity %> x <%= item.price.toLocaleString() %> ر.س</p>
+                        </div>
+                        <div class="item-total"><%= (item.quantity * item.price).toLocaleString() %> ر.س</div>
+                    </div>
+                <% }) %>
+            </div>
+
+            <div class="order-summary-detail">
+                <h3>ملخص الطلب</h3>
+                <div class="summary-line"><span>المجموع الفرعي</span><span><%= order.total.toLocaleString() %> ر.س</span></div>
+                <div class="summary-line"><span>الشحن</span><span style="color: #27ae60;">مجاني</span></div>
+                <div class="summary-line"><span>الضريبة (15%)</span><span><%= (order.total * 0.15).toLocaleString() %> ر.س</span></div>
+                <div class="summary-line total"><span>الإجمالي</span><span><%= (order.total * 1.15).toLocaleString() %> ر.س</span></div>
+            </div>
+
+            <div class="shipping-info">
+                <h3><i class="fas fa-map-marker-alt"></i> معلومات التوصيل</h3>
+                <p><%= order.shipping_address %></p>
+                <p><i class="fas fa-phone"></i> <%= order.phone %></p>
+                <% if (order.notes) { %>
+                    <p style="margin-top: 10px; color: var(--gray);"><i class="fas fa-sticky-note"></i> <%= order.notes %></p>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .order-detail-section { padding-top: 40px; }
+    .order-detail-card { background: white; border-radius: var(--radius); box-shadow: 0 5px 20px rgba(0,0,0,0.06); overflow: hidden; }
+    .order-detail-header { display: flex; justify-content: space-between; align-items: center; padding: 30px; border-bottom: 1px solid #f5f5f5; }
+    .order-detail-header h2 { font-size: 24px; font-weight: 900; color: var(--primary); margin-bottom: 5px; }
+    .order-detail-header p { color: var(--gray); font-size: 14px; }
+    .progress-tracker { display: flex; align-items: center; justify-content: space-between; padding: 40px 30px; border-bottom: 1px solid #f5f5f5; overflow-x: auto; }
+    .progress-step { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 80px; }
+    .step-icon { width: 50px; height: 50px; border-radius: 50%; background: #f0f0f0; display: flex; align-items: center; justify-content: center; font-size: 18px; color: #aaa; transition: var(--transition); }
+    .progress-step.active .step-icon { background: linear-gradient(135deg, var(--accent), var(--gold)); color: white; }
+    .progress-step span { font-size: 12px; color: var(--gray); font-weight: 600; }
+    .progress-step.active span { color: var(--primary); }
+    .progress-line { flex: 1; height: 3px; background: #f0f0f0; margin: 0 10px; margin-bottom: 25px; border-radius: 2px; }
+    .progress-line.active { background: linear-gradient(90deg, var(--accent), var(--gold)); }
+    .order-items-detail { padding: 30px; border-bottom: 1px solid #f5f5f5; }
+    .order-items-detail h3 { font-size: 18px; font-weight: 800; margin-bottom: 20px; color: var(--primary); }
+    .detail-item { display: flex; align-items: center; gap: 15px; padding: 15px 0; border-bottom: 1px solid #f5f5f5; }
+    .detail-item:last-child { border-bottom: none; }
+    .detail-item .item-image { width: 60px; height: 60px; background: linear-gradient(135deg, #f8f9fa, #e8ecf1); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 24px; color: #ccc; }
+    .detail-item .item-info { flex: 1; }
+    .detail-item .item-info h4 { font-size: 16px; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+    .detail-item .item-info p { color: var(--gray); font-size: 14px; }
+    .detail-item .item-total { font-size: 18px; font-weight: 900; color: var(--accent); }
+    .order-summary-detail { padding: 30px; border-bottom: 1px solid #f5f5f5; }
+    .order-summary-detail h3 { font-size: 18px; font-weight: 800; margin-bottom: 20px; color: var(--primary); }
+    .summary-line { display: flex; justify-content: space-between; padding: 12px 0; font-size: 15px; }
+    .summary-line span:first-child { color: var(--gray); }
+    .summary-line span:last-child { font-weight: 700; color: var(--primary); }
+    .summary-line.total { border-top: 2px solid var(--primary); margin-top: 10px; padding-top: 20px; }
+    .summary-line.total span { font-size: 18px; }
+    .summary-line.total span:last-child { color: var(--accent); font-size: 22px; }
+    .shipping-info { padding: 30px; }
+    .shipping-info h3 { font-size: 18px; font-weight: 800; margin-bottom: 15px; color: var(--primary); display: flex; align-items: center; gap: 10px; }
+    .shipping-info h3 i { color: var(--accent); }
+    .shipping-info p { color: var(--gray); line-height: 1.8; }
+    @media (max-width: 768px) { .order-detail-header { flex-direction: column; align-items: flex-start; gap: 10px; } .progress-tracker { padding: 20px 15px; } }
+</style>

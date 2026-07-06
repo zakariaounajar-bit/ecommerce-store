@@ -1,0 +1,108 @@
+<div class="admin-layout">
+    <aside class="admin-sidebar">
+        <div class="sidebar-header">
+            <div class="logo-icon" style="width: 40px; height: 40px;"><i class="fas fa-shopping-bag"></i></div>
+            <span>لوحة التحكم</span>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="/admin" class="active"><i class="fas fa-chart-line"></i> الرئيسية</a>
+            <a href="/admin/products"><i class="fas fa-box"></i> المنتجات</a>
+            <a href="/admin/orders"><i class="fas fa-shopping-cart"></i> الطلبات</a>
+            <a href="/admin/users"><i class="fas fa-users"></i> المستخدمين</a>
+            <a href="/"><i class="fas fa-store"></i> عرض المتجر</a>
+        </nav>
+    </aside>
+
+    <main class="admin-main">
+        <h1>لوحة التحكم</h1>
+
+        <div class="stats-cards">
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #667eea, #764ba2);"><i class="fas fa-users"></i></div>
+                <div class="stat-info">
+                    <span class="stat-value"><%= stats.users %></span>
+                    <span class="stat-label">مستخدم</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #f093fb, #f5576c);"><i class="fas fa-box"></i></div>
+                <div class="stat-info">
+                    <span class="stat-value"><%= stats.products %></span>
+                    <span class="stat-label">منتج</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #4facfe, #00f2fe);"><i class="fas fa-shopping-bag"></i></div>
+                <div class="stat-info">
+                    <span class="stat-value"><%= stats.orders %></span>
+                    <span class="stat-label">طلب</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #43e97b, #38f9d7);"><i class="fas fa-money-bill-wave"></i></div>
+                <div class="stat-info">
+                    <span class="stat-value"><%= stats.revenue.toLocaleString() %> ر.س</span>
+                    <span class="stat-label">إيرادات</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="admin-card">
+            <h2><i class="fas fa-clock"></i> أحدث الطلبات</h2>
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>العميل</th>
+                        <th>المبلغ</th>
+                        <th>الحالة</th>
+                        <th>التاريخ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% recentOrders.forEach(order => { %>
+                        <tr>
+                            <td>#<%= order.id %></td>
+                            <td><%= order.user_id || 'زائر' %></td>
+                            <td><%= order.total.toLocaleString() %> ر.س</td>
+                            <td><span class="badge-status status-<%= order.status %>"><%= order.status %></span></td>
+                            <td><%= new Date(order.created_at).toLocaleDateString('ar-SA') %></td>
+                        </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+
+<style>
+    .admin-layout { display: grid; grid-template-columns: 260px 1fr; min-height: calc(100vh - 200px); }
+    .admin-sidebar { background: var(--primary-dark); color: white; padding: 30px 0; position: sticky; top: 0; height: 100vh; }
+    .sidebar-header { display: flex; align-items: center; gap: 12px; padding: 0 25px 30px; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 20px; }
+    .sidebar-header span { font-size: 18px; font-weight: 700; }
+    .sidebar-nav { display: flex; flex-direction: column; }
+    .sidebar-nav a { padding: 15px 25px; color: rgba(255,255,255,0.7); text-decoration: none; font-weight: 500; transition: var(--transition); display: flex; align-items: center; gap: 12px; }
+    .sidebar-nav a:hover, .sidebar-nav a.active { background: rgba(255,255,255,0.1); color: white; border-right: 3px solid var(--accent); }
+    .sidebar-nav a i { width: 22px; }
+    .admin-main { padding: 40px; }
+    .admin-main h1 { font-size: 28px; font-weight: 900; margin-bottom: 30px; color: var(--primary); }
+    .stats-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 25px; margin-bottom: 40px; }
+    .stat-card { background: white; border-radius: var(--radius); padding: 25px; display: flex; align-items: center; gap: 20px; box-shadow: 0 5px 20px rgba(0,0,0,0.06); }
+    .stat-icon { width: 55px; height: 55px; border-radius: 14px; display: flex; align-items: center; justify-content: center; color: white; font-size: 22px; }
+    .stat-info { display: flex; flex-direction: column; }
+    .stat-value { font-size: 24px; font-weight: 900; color: var(--primary); }
+    .stat-label { color: var(--gray); font-size: 14px; }
+    .admin-card { background: white; border-radius: var(--radius); padding: 30px; box-shadow: 0 5px 20px rgba(0,0,0,0.06); }
+    .admin-card h2 { font-size: 20px; font-weight: 800; margin-bottom: 25px; color: var(--primary); }
+    .admin-table { width: 100%; border-collapse: collapse; }
+    .admin-table th { text-align: right; padding: 15px; border-bottom: 2px solid #f0f0f0; color: var(--gray); font-weight: 600; font-size: 14px; }
+    .admin-table td { padding: 15px; border-bottom: 1px solid #f5f5f5; }
+    .badge-status { padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+    .status-pending { background: #fff3cd; color: #856404; }
+    .status-processing { background: #cce5ff; color: #004085; }
+    .status-completed { background: #d4edda; color: #155724; }
+    .status-delivered { background: #d4edda; color: #155724; }
+    .status-cancelled { background: #f8d7da; color: #721c24; }
+    @media (max-width: 1200px) { .stats-cards { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 992px) { .admin-layout { grid-template-columns: 1fr; } .admin-sidebar { display: none; } }
+</style>

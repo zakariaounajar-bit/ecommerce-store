@@ -1,0 +1,113 @@
+<%- contentFor('body') %>
+
+<section class="section cart-section">
+    <div class="section-header">
+        <h2>سلة التسوق</h2>
+        <p>راجع منتجاتك قبل إتمام الطلب</p>
+        <div class="line"></div>
+    </div>
+
+    <% if (cart.length === 0) { %>
+        <div class="empty-cart">
+            <i class="fas fa-shopping-cart"></i>
+            <h3>سلة التسوق فارغة</h3>
+            <p>لم تقم بإضافة أي منتجات إلى السلة بعد</p>
+            <a href="/products" class="btn btn-primary">تصفح المنتجات <i class="fas fa-arrow-left"></i></a>
+        </div>
+    <% } else { %>
+        <div class="cart-layout">
+            <div class="cart-items-list">
+                <% cart.forEach((item, index) => { %>
+                    <div class="cart-item-row">
+                        <div class="item-image">
+                            <i class="fas fa-box"></i>
+                        </div>
+                        <div class="item-details">
+                            <h4><%= item.name %></h4>
+                            <p class="item-price"><%= item.price.toLocaleString() %> ر.س / قطعة</p>
+                        </div>
+                        <form action="/cart/update" method="POST" class="item-quantity">
+                            <input type="hidden" name="productId" value="<%= item.id %>">
+                            <button type="submit" name="qty" value="<%= item.qty - 1 %>" class="qty-btn"><i class="fas fa-minus"></i></button>
+                            <span class="qty-value"><%= item.qty %></span>
+                            <button type="submit" name="qty" value="<%= item.qty + 1 %>" class="qty-btn"><i class="fas fa-plus"></i></button>
+                        </form>
+                        <div class="item-total">
+                            <span><%= (item.price * item.qty).toLocaleString() %> ر.س</span>
+                        </div>
+                        <form action="/cart/remove" method="POST" class="item-remove">
+                            <input type="hidden" name="productId" value="<%= item.id %>">
+                            <button type="submit" class="remove-btn"><i class="fas fa-trash-alt"></i></button>
+                        </form>
+                    </div>
+                <% }) %>
+            </div>
+
+            <div class="cart-summary">
+                <h3>ملخص الطلب</h3>
+                <div class="summary-row">
+                    <span>المجموع الفرعي</span>
+                    <span><%= total.toLocaleString() %> ر.س</span>
+                </div>
+                <div class="summary-row">
+                    <span>الشحن</span>
+                    <span style="color: #27ae60;">مجاني</span>
+                </div>
+                <div class="summary-row">
+                    <span>الضريبة (15%)</span>
+                    <span><%= (total * 0.15).toLocaleString() %> ر.س</span>
+                </div>
+                <div class="summary-row total-row">
+                    <span>الإجمالي</span>
+                    <span><%= (total * 1.15).toLocaleString() %> ر.س</span>
+                </div>
+                <a href="/checkout" class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: 20px;">
+                    <i class="fas fa-credit-card"></i> إتمام الشراء
+                </a>
+                <a href="/products" class="btn btn-outline" style="width: 100%; justify-content: center; margin-top: 10px;">
+                    <i class="fas fa-arrow-left"></i> مواصلة التسوق
+                </a>
+            </div>
+        </div>
+    <% } %>
+</section>
+
+<style>
+    .cart-section { padding-top: 40px; max-width: 1400px; margin: 0 auto; }
+    .empty-cart { text-align: center; padding: 80px 20px; }
+    .empty-cart i { font-size: 80px; color: #ddd; margin-bottom: 25px; }
+    .empty-cart h3 { font-size: 24px; color: var(--primary); margin-bottom: 10px; }
+    .empty-cart p { color: var(--gray); margin-bottom: 25px; }
+    .cart-layout { display: grid; grid-template-columns: 2fr 1fr; gap: 40px; padding: 0 30px; }
+    .cart-items-list { background: white; border-radius: var(--radius); padding: 30px; box-shadow: 0 5px 20px rgba(0,0,0,0.06); }
+    .cart-item-row {
+        display: grid;
+        grid-template-columns: 80px 1fr auto auto auto;
+        gap: 20px;
+        align-items: center;
+        padding: 20px 0;
+        border-bottom: 1px solid #f0f0f0;
+    }
+    .cart-item-row:last-child { border-bottom: none; }
+    .item-image { width: 80px; height: 80px; background: linear-gradient(135deg, #f8f9fa, #e8ecf1); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 30px; color: #ccc; }
+    .item-details h4 { font-size: 17px; font-weight: 700; color: var(--primary); margin-bottom: 5px; }
+    .item-price { color: var(--gray); font-size: 14px; }
+    .item-quantity { display: flex; align-items: center; gap: 10px; }
+    .item-quantity .qty-btn { width: 32px; height: 32px; border-radius: 50%; border: 1px solid #ddd; background: white; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: var(--transition); }
+    .item-quantity .qty-btn:hover { background: var(--accent); color: white; border-color: var(--accent); }
+    .qty-value { font-size: 16px; font-weight: 700; min-width: 30px; text-align: center; }
+    .item-total span { font-size: 18px; font-weight: 900; color: var(--accent); }
+    .item-remove .remove-btn { width: 36px; height: 36px; border-radius: 50%; border: none; background: #fff0f0; color: var(--accent); cursor: pointer; transition: var(--transition); }
+    .item-remove .remove-btn:hover { background: var(--accent); color: white; }
+    .cart-summary { background: white; border-radius: var(--radius); padding: 30px; box-shadow: 0 5px 20px rgba(0,0,0,0.06); height: fit-content; position: sticky; top: 100px; }
+    .cart-summary h3 { font-size: 20px; font-weight: 800; margin-bottom: 25px; color: var(--primary); }
+    .summary-row { display: flex; justify-content: space-between; padding: 15px 0; border-bottom: 1px solid #f0f0f0; font-size: 15px; }
+    .summary-row span:first-child { color: var(--gray); }
+    .summary-row span:last-child { font-weight: 700; color: var(--primary); }
+    .total-row { border-bottom: none; padding-top: 20px; margin-top: 10px; border-top: 2px solid var(--primary); }
+    .total-row span { font-size: 20px !important; }
+    .total-row span:last-child { color: var(--accent) !important; font-size: 24px !important; }
+
+    @media (max-width: 992px) { .cart-layout { grid-template-columns: 1fr; } .cart-summary { position: static; } }
+    @media (max-width: 768px) { .cart-item-row { grid-template-columns: 60px 1fr auto; gap: 15px; } .item-quantity { grid-column: 2; } .item-total { grid-column: 3; } .item-remove { grid-column: 3; grid-row: 1; justify-self: end; } }
+</style>

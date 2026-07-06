@@ -1,0 +1,48 @@
+<%- contentFor('body') %>
+
+<section class="auth-section">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="logo-icon" style="width: 60px; height: 60px; margin: 0 auto 20px;"><i class="fas fa-shopping-bag"></i></div>
+            <h2>تسجيل الدخول</h2>
+            <p>أهلاً بك مجدداً في متجر الأناقة</p>
+        </div>
+        <form action="/login" method="POST">
+            <input type="hidden" name="redirect" value="<%= redirect %>">
+            <div class="form-group">
+                <label>البريد الإلكتروني</label>
+                <input type="email" name="email" placeholder="example@email.com" required>
+            </div>
+            <div class="form-group">
+                <label>كلمة المرور</label>
+                <input type="password" name="password" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">
+                <i class="fas fa-sign-in-alt"></i> تسجيل الدخول
+            </button>
+        </form>
+        <div class="auth-footer">
+            <p>ليس لديك حساب؟ <a href="/register">سجّل الآن</a></p>
+            <a href="/" style="color: var(--gray); font-size: 14px;"><i class="fas fa-arrow-left"></i> العودة للرئيسية</a>
+        </div>
+    </div>
+</section>
+
+<style>
+    .auth-section { min-height: calc(100vh - 200px); display: flex; align-items: center; justify-content: center; padding: 40px 20px; }
+    .auth-card { background: white; border-radius: var(--radius); padding: 50px 40px; box-shadow: var(--shadow); width: 100%; max-width: 450px; }
+    .auth-header { text-align: center; margin-bottom: 35px; }
+    .auth-header h2 { font-size: 28px; font-weight: 900; color: var(--primary); margin-bottom: 10px; }
+    .auth-header p { color: var(--gray); }
+    .auth-card .form-group { margin-bottom: 22px; }
+    .auth-card .form-group label { display: block; margin-bottom: 8px; font-weight: 600; color: var(--primary); font-size: 14px; }
+    .auth-card .form-group input {
+        width: 100%; padding: 14px 18px; border: 2px solid #e8e8e8; border-radius: 12px;
+        font-family: 'Tajawal', sans-serif; font-size: 15px; outline: none; transition: var(--transition);
+    }
+    .auth-card .form-group input:focus { border-color: var(--accent); box-shadow: 0 0 20px rgba(231, 76, 60, 0.1); }
+    .auth-footer { text-align: center; margin-top: 25px; padding-top: 25px; border-top: 1px solid #f0f0f0; }
+    .auth-footer p { color: var(--gray); margin-bottom: 10px; }
+    .auth-footer a { color: var(--accent); font-weight: 700; text-decoration: none; }
+    .auth-footer a:hover { text-decoration: underline; }
+</style>

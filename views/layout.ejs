@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --primary-dark: #1a252f;
+            --accent: #e74c3c;
+            --accent-hover: #c0392b;
+            --gold: #f39c12;
+            --light: #f8f9fa;
+            --dark: #2c3e50;
+            --gray: #7f8c8d;
+            --white: #ffffff;
+            --shadow: 0 10px 40px rgba(0,0,0,0.1);
+            --shadow-hover: 0 20px 60px rgba(0,0,0,0.15);
+            --radius: 16px;
+            --transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Tajawal', sans-serif; background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%); color: var(--dark); overflow-x: hidden; line-height: 1.7; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--light); }
+        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 4px; }
+
+        /* Alerts */
+        .alert { padding: 16px 25px; border-radius: 12px; margin-bottom: 20px; display: flex; align-items: center; gap: 12px; animation: slideDown 0.4s ease; }
+        .alert-success { background: #d4edda; color: #155724; border-right: 4px solid #28a745; }
+        .alert-error { background: #f8d7da; color: #721c24; border-right: 4px solid #dc3545; }
+        .alert-warning { background: #fff3cd; color: #856404; border-right: 4px solid #ffc107; }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Top Bar */
+        .top-bar { background: linear-gradient(90deg, var(--primary), var(--primary-dark)); color: var(--white); padding: 8px 0; font-size: 13px; }
+        .top-bar-content { max-width: 1400px; margin: 0 auto; display: flex; justify-content: space-between; padding: 0 30px; }
+        .top-bar a { color: var(--white); text-decoration: none; margin: 0 10px; transition: var(--transition); }
+        .top-bar a:hover { color: var(--gold); }
+
+        /* Navbar */
+        .navbar { background: rgba(255,255,255,0.95); backdrop-filter: blur(20px); padding: 0; position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 30px rgba(0,0,0,0.08); }
+        .nav-content { max-width: 1400px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 15px 30px; }
+        .logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+        .logo-icon { width: 50px; height: 50px; background: linear-gradient(135deg, var(--accent), var(--gold)); border-radius: 14px; display: flex; align-items: center; justify-content: center; color: white; font-size: 22px; box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3); }
+        .logo-text { font-size: 28px; font-weight: 800; color: var(--primary); letter-spacing: -1px; }
+        .logo-text span { color: var(--accent); }
+        .nav-links { display: flex; gap: 35px; list-style: none; }
+        .nav-links a { text-decoration: none; color: var(--dark); font-weight: 600; font-size: 15px; position: relative; padding: 5px 0; transition: var(--transition); }
+        .nav-links a::after { content: ''; position: absolute; bottom: 0; right: 0; width: 0; height: 3px; background: linear-gradient(90deg, var(--accent), var(--gold)); border-radius: 2px; transition: var(--transition); }
+        .nav-links a:hover { color: var(--accent); }
+        .nav-links a:hover::after { width: 100%; }
+        .nav-actions { display: flex; align-items: center; gap: 20px; }
+        .search-box { position: relative; }
+        .search-box input { width: 280px; padding: 12px 45px 12px 20px; border: 2px solid #e0e0e0; border-radius: 50px; font-family: 'Tajawal', sans-serif; font-size: 14px; outline: none; transition: var(--transition); background: var(--light); }
+        .search-box input:focus { border-color: var(--accent); box-shadow: 0 0 20px rgba(231, 76, 60, 0.1); width: 320px; }
+        .search-box i { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); color: var(--gray); }
+        .nav-icon { width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--light); color: var(--dark); cursor: pointer; transition: var(--transition); position: relative; text-decoration: none; }
+        .nav-icon:hover { background: var(--accent); color: white; transform: translateY(-3px); box-shadow: 0 8px 25px rgba(231, 76, 60, 0.3); }
+        .badge { position: absolute; top: -5px; right: -5px; background: var(--accent); color: white; font-size: 11px; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+        .user-menu { position: relative; }
+        .user-dropdown { position: absolute; top: 55px; left: 0; background: white; border-radius: 16px; box-shadow: var(--shadow); padding: 10px 0; min-width: 200px; opacity: 0; visibility: hidden; transform: translateY(-10px); transition: var(--transition); z-index: 100; }
+        .user-menu:hover .user-dropdown { opacity: 1; visibility: visible; transform: translateY(0); }
+        .user-dropdown a { display: block; padding: 12px 20px; color: var(--dark); text-decoration: none; font-weight: 500; transition: var(--transition); }
+        .user-dropdown a:hover { background: var(--light); color: var(--accent); padding-right: 25px; }
+        .user-dropdown a i { margin-left: 10px; width: 20px; color: var(--gray); }
+        .user-dropdown hr { border: none; border-top: 1px solid #eee; margin: 8px 0; }
+
+        /* Footer */
+        .footer { background: var(--primary-dark); color: white; padding: 70px 30px 0; margin-top: 80px; }
+        .footer-content { max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 50px; padding-bottom: 50px; }
+        .footer-brand .logo-text { color: white; margin-bottom: 20px; }
+        .footer-brand p { color: rgba(255,255,255,0.7); line-height: 1.8; margin-bottom: 25px; }
+        .social-links { display: flex; gap: 12px; }
+        .social-links a { width: 42px; height: 42px; border-radius: 50%; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; color: white; text-decoration: none; transition: var(--transition); }
+        .social-links a:hover { background: var(--accent); transform: translateY(-3px); }
+        .footer h4 { font-size: 18px; font-weight: 700; margin-bottom: 25px; color: white; }
+        .footer-links { list-style: none; }
+        .footer-links li { margin-bottom: 12px; }
+        .footer-links a { color: rgba(255,255,255,0.7); text-decoration: none; transition: var(--transition); display: flex; align-items: center; gap: 8px; }
+        .footer-links a:hover { color: var(--accent); padding-right: 5px; }
+        .footer-links a i { font-size: 10px; }
+        .footer-contact p { color: rgba(255,255,255,0.7); margin-bottom: 15px; display: flex; align-items: center; gap: 10px; }
+        .footer-contact i { color: var(--accent); width: 20px; }
+        .footer-bottom { border-top: 1px solid rgba(255,255,255,0.1); padding: 25px 30px; text-align: center; color: rgba(255,255,255,0.5); font-size: 14px; }
+
+        /* Buttons */
+        .btn { padding: 14px 35px; border-radius: 50px; font-family: 'Tajawal', sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; transition: var(--transition); text-decoration: none; display: inline-flex; align-items: center; gap: 10px; border: none; }
+        .btn-primary { background: linear-gradient(135deg, var(--accent), #c0392b); color: white; box-shadow: 0 10px 30px rgba(231, 76, 60, 0.4); }
+        .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 15px 40px rgba(231, 76, 60, 0.5); }
+        .btn-outline { background: transparent; color: var(--dark); border: 2px solid #e0e0e0; }
+        .btn-outline:hover { background: var(--primary); color: white; border-color: var(--primary); }
+        .btn-sm { padding: 10px 20px; font-size: 13px; }
+        .btn-danger { background: var(--accent); color: white; }
+        .btn-success { background: #27ae60; color: white; }
+        .btn-warning { background: var(--gold); color: white; }
+
+        /* Forms */
+        .form-group { margin-bottom: 22px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; color: var(--primary); }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%; padding: 14px 18px; border: 2px solid #e8e8e8; border-radius: 12px;
+            font-family: 'Tajawal', sans-serif; font-size: 15px; outline: none; transition: var(--transition); background: white;
+        }
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color: var(--accent); box-shadow: 0 0 20px rgba(231, 76, 60, 0.1); }
+        .form-group textarea { min-height: 120px; resize: vertical; }
+
+        /* Cards */
+        .card { background: white; border-radius: var(--radius); box-shadow: 0 5px 20px rgba(0,0,0,0.06); transition: var(--transition); border: 1px solid #f0f0f0; }
+        .card:hover { transform: translateY(-5px); box-shadow: var(--shadow-hover); }
+
+        /* Responsive */
+        @media (max-width: 1200px) { .footer-content { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 992px) { .nav-links { display: none; } .footer-content { grid-template-columns: 1fr; } }
+        @media (max-width: 768px) { .search-box input { width: 180px; } .search-box input:focus { width: 200px; } }
+    </style>
+</head>
+<body>
+    <!-- Top Bar -->
+    <div class="top-bar">
+        <div class="top-bar-content">
+            <div>
+                <a href="tel:9200XXXXX"><i class="fas fa-phone"></i> 9200XXXXX</a>
+                <a href="mailto:support@store.com"><i class="fas fa-envelope"></i> support@store.com</a>
+            </div>
+            <div>
+                <a href="/orders"><i class="fas fa-box"></i> تتبع الطلب</a>
+                <% if (user) { %>
+                    <a href="/profile"><i class="fas fa-user"></i> <%= user.name %></a>
+                <% } else { %>
+                    <a href="/login"><i class="fas fa-sign-in-alt"></i> تسجيل الدخول</a>
+                <% } %>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-content">
+            <a href="/" class="logo">
+                <div class="logo-icon"><i class="fas fa-shopping-bag"></i></div>
+                <div class="logo-text">متجر <span>الأناقة</span></div>
+            </a>
+
+            <ul class="nav-links">
+                <li><a href="/">الرئيسية</a></li>
+                <li><a href="/products">المنتجات</a></li>
+                <li><a href="/products?category=all">الأقسام</a></li>
+                <li><a href="/#features">مميزاتنا</a></li>
+                <li><a href="/#contact">تواصل معنا</a></li>
+                <% if (user && user.role === 'admin') { %>
+                    <li><a href="/admin" style="color: var(--accent);"><i class="fas fa-cog"></i> لوحة التحكم</a></li>
+                <% } %>
+            </ul>
+
+            <div class="nav-actions">
+                <form action="/products" method="GET" class="search-box">
+                    <input type="text" name="search" placeholder="ابحث عن منتج..." value="<%= typeof search !== 'undefined' ? search : '' %>">
+                    <button type="submit" style="background:none;border:none;position:absolute;right:18px;top:50%;transform:translateY(-50%);cursor:pointer;"><i class="fas fa-search"></i></button>
+                </form>
+                <a href="/cart" class="nav-icon">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="badge" id="cartCount"><%= cartCount %></span>
+                </a>
+                <div class="user-menu">
+                    <a href="<%= user ? '/profile' : '/login' %>" class="nav-icon">
+                        <i class="fas fa-user"></i>
+                    </a>
+                    <% if (user) { %>
+                        <div class="user-dropdown">
+                            <a href="/profile"><i class="fas fa-user-circle"></i> الملف الشخصي</a>
+                            <a href="/orders"><i class="fas fa-box-open"></i> طلباتي</a>
+                            <% if (user.role === 'admin') { %>
+                                <a href="/admin"><i class="fas fa-cog"></i> لوحة التحكم</a>
+                            <% } %>
+                            <hr>
+                            <a href="/logout" style="color: var(--accent);"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</a>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    <div style="max-width: 1400px; margin: 20px auto; padding: 0 30px;">
+        <% if (messages && messages.success && messages.success.length > 0) { %>
+            <div class="alert alert-success">
+                <i class="fas fa-check-circle"></i>
+                <%= messages.success %>
+            </div>
+        <% } %>
+        <% if (messages && messages.error && messages.error.length > 0) { %>
+            <div class="alert alert-error">
+                <i class="fas fa-exclamation-circle"></i>
+                <%= messages.error %>
+            </div>
+        <% } %>
+    </div>
+
+    <!-- Main Content -->
+    <%- body %>
+
+    <!-- Footer -->
+    <footer class="footer" id="contact">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <div class="logo-text" style="font-size: 28px;">متجر <span>الأناقة</span></div>
+                <p>وجهتك الأولى للتسوق الإلكتروني في المملكة العربية السعودية. نقدم لك منتجات عالية الجودة بأسعار تنافسية مع خدمة عملاء متميزة.</p>
+                <div class="social-links">
+                    <a href="#"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-snapchat-ghost"></i></a>
+                    <a href="#"><i class="fab fa-youtube"></i></a>
+                </div>
+            </div>
+            <div class="footer-links-section">
+                <h4>روابط سريعة</h4>
+                <ul class="footer-links">
+                    <li><a href="/"><i class="fas fa-chevron-left"></i> الرئيسية</a></li>
+                    <li><a href="/products"><i class="fas fa-chevron-left"></i> المنتجات</a></li>
+                    <li><a href="/products"><i class="fas fa-chevron-left"></i> العروض</a></li>
+                    <li><a href="#"><i class="fas fa-chevron-left"></i> من نحن</a></li>
+                    <li><a href="#"><i class="fas fa-chevron-left"></i> الأسئلة الشائعة</a></li>
+                </ul>
+            </div>
+            <div class="footer-links-section">
+                <h4>خدمة العملاء</h4>
+                <ul class="footer-links">
+                    <li><a href="/profile"><i class="fas fa-chevron-left"></i> حسابي</a></li>
+                    <li><a href="/orders"><i class="fas fa-chevron-left"></i> تتبع الطلب</a></li>
+                    <li><a href="#"><i class="fas fa-chevron-left"></i> سياسة الإرجاع</a></li>
+                    <li><a href="#"><i class="fas fa-chevron-left"></i> الشحن والتوصيل</a></li>
+                    <li><a href="#"><i class="fas fa-chevron-left"></i> الشروط والأحكام</a></li>
+                </ul>
+            </div>
+            <div class="footer-contact">
+                <h4>تواصل معنا</h4>
+                <p><i class="fas fa-map-marker-alt"></i> الرياض، المملكة العربية السعودية</p>
+                <p><i class="fas fa-phone"></i> 9200XXXXX</p>
+                <p><i class="fas fa-envelope"></i> support@store.com</p>
+                <p><i class="fas fa-clock"></i> السبت - الخميس: 9 ص - 11 م</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 متجر الأناقة. جميع الحقوق محفوظة.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Auto-hide alerts
+        document.querySelectorAll('.alert').forEach(alert => {
+            setTimeout(() => {
+                alert.style.opacity = '0';
+                alert.style.transform = 'translateY(-20px)';
+                setTimeout(() => alert.remove(), 400);
+            }, 5000);
+        });
+
+        // Navbar scroll effect
+        window.addEventListener('scroll', () => {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 50) {
+                navbar.style.boxShadow = '0 5px 30px rgba(0,0,0,0.1)';
+            } else {
+                navbar.style.boxShadow = '0 2px 30px rgba(0,0,0,0.08)';
+            }
+        });
+    </script>
+</body>
+</html>
